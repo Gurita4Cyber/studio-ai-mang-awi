@@ -1,63 +1,41 @@
-# Studio AI Mang Awi — Pribadi (ala Clarisa AI)
+# Studio AI Mang Awi — React + Tailwind + PHP/MySQL
 
-Web studio AI khusus Mang Awi, cara kerja sama seperti Clarisa AI:
-**1 Pilih model → 2 Upload → 3 Generate**, dengan 3 jalur:
+Studio AI pribadi Mang Awi, desain elegan premium (gelap + aksen emas), fitur/alur:
+landing, login username/password (daftar sendiri), dashboard: **Buat** (Buat Foto /
+Image to Video / Motion Control), **Library**, **Kelola Akun Provider**, **Beli Token**
+(info saja — **tanpa pembayaran QRIS/checkout**), **Chat CS**, **Notifikasi**.
 
-- **🖼️ Buat Foto** — Nano Banana 2, Nano Banana Pro, GPT Image 2 (prompt ± foto referensi)
-- **🎬 Image-to-Video** — Kling 2.6/3.0 Pro, Veo 3.1 Fast via Kie.ai; cadangan Seedance/Kling 2.1/Wan 2.2 via fal.ai
-- **🕺 Motion Control** — Kling 2.6/3.0 Motion Control (foto karakter + video gerakan 3–30 dtk)
+Generate memakai **API key resmi milik pengguna sendiri** (Kie.ai utama, Emix, fal.ai),
+auto-pilih key aktif dengan saldo terbesar. FreeBeat/Weavy hanya tampil sebagai info
+nonaktif — tidak ada token sesi / panen kredit gratis.
 
-Fitur: kartu model + badge + estimasi kredit, upload foto/video, prompt maks 2500 karakter + tombol **Perbaiki prompt**, pill rasio/resolusi/durasi/orientasi/suara, baris biaya live, **Library** per user (preview, download, generate ulang, hapus, filter jalur), login user lokal.
+## Stack
+- Frontend: React 18 + Vite + Tailwind CSS 3 (`src/`)
+- Backend: PHP (PDO) di `public/api/` → ikut ter-build ke `dist/api/`
+- Database: MySQL (`schema.sql`): users, provider_keys (key terenkripsi AES-256-GCM,
+  tampil tersamar), jobs/library, notifications, chat_messages
+- Upload: `uploads/` (eksekusi PHP dimatikan via .htaccess)
 
-**Tanpa pembayaran/member, jangan dipublish publik.** Yang membayar generate adalah kredit Kie.ai / saldo fal.ai milikmu sendiri. Studio ini **tidak** memakai panen kredit gratis multi-akun atau token sesi orang lain seperti token murah Clarisa — hanya API key resmi milikmu.
-
-## Cara menjalankan
-
+## Build
 ```bash
-cd ~/workspace/studio-ai-mangawi
-python3 -m http.server 8000
+npm install
+npm run build   # hasil di dist/ (termasuk api/ + uploads/ + .htaccess)
 ```
 
-Lalu buka http://localhost:8000 (atau `npx serve -l 8000`).
+## Deploy ke Rumahweb (studio.mangawi.my.id)
+1. cPanel → Subdomains: buat `studio.mangawi.my.id`, document root mis. `public_html/studio`.
+2. cPanel → MySQL Databases: buat database + user, beri ALL PRIVILEGES.
+3. phpMyAdmin: import `schema.sql` ke database itu.
+4. Upload **isi** `dist/` ke document root subdomain (termasuk file tersembunyi `.htaccess`).
+5. Di server, salin `api/config.sample.php` → `api/config.php`, isi db_host/db_name/
+   db_user/db_pass dan `app_key` string acak panjang (jangan diganti setelah ada key tersimpan).
+6. Pastikan folder `uploads/` writable (755/775).
+7. Buka https://studio.mangawi.my.id → Daftar → Kelola Akun Provider → pasang key Kie.ai.
 
-## Login user (lokal)
-
-- Tab **Daftar** buat akun pertama, berikutnya **Masuk**. Sesi tersimpan sampai **Keluar**.
-- Akun, API key, dan Library **terpisah per nama pengguna**, tersimpan di `localStorage` browser ini saja.
-- Password disimpan sebagai hash SHA-256 + salt (WebCrypto), bukan teks asli.
-- Tidak ada reset password; lupa = daftar nama baru (library lama tidak bisa dibuka). Jangan pakai password penting yang sama.
-- API key versi lama (fal.ai) tetap terbaca sebagai key cadangan; key Kie.ai perlu ditempel sekali.
-
-## Cara dapat API key Kie.ai (utama) + top up
-
-1. Daftar di https://kie.ai
-2. Top up kredit: menu **Billing / Pricing** (https://kie.ai/pricing) — pay-as-you-go, 1 kredit ≈ $0,005, kredit tidak kedaluwarsa, task gagal biasanya tidak dicharge. Isi secukupnya dulu buat tes.
-3. Buka https://kie.ai/api-key → buat API key → salin.
-4. Di studio ini: tempel di kolom **Kie.ai** → **Simpan Kie**.
-5. Pilih jalur + model → upload → prompt → **Generate**. Tunggu 1–5 menit, hasil muncul + masuk Library. **Download segera** — URL hasil provider bisa kedaluwarsa ±24 jam.
-
-## Cara dapat API key fal.ai (cadangan)
-
-1. Daftar di https://fal.ai, isi saldo di Dashboard → Billing.
-2. Dashboard → **API Keys** → Create key → salin.
-3. Tempel di kolom fal.ai studio ini → **Simpan fal**. Hanya dipakai model cadangan Image-to-Video.
-
-## Cara kerja teknis (adapter)
-
-- **Kie.ai**: `POST https://api.kie.ai/api/v1/jobs/createTask` body `{model, input}`, auth `Authorization: Bearer <key>`; polling `GET /api/v1/jobs/recordInfo?taskId=...` sampai `data.state` = `success`/`fail`; URL hasil dari `data.resultJson` → `resultUrls[]`; `creditsConsumed` ditampilkan bila ada.
-- **Upload file Kie**: `POST https://kieai.redpandaai.co/api/file-stream-upload` (multipart `file`, `uploadPath`, `fileName`) → `data.downloadUrl`. File upload dihapus provider ±24 jam.
-- **fal.ai**: `POST https://queue.fal.run/<endpoint>`, polling `status_url`/`response_url` (skema per model: Wan pakai `num_frames`, lainnya `duration`).
-- Nama model Kie (mis. `kling-2.6/motion-control`, `nano-banana-pro`) ada di konstanta `CATALOG` di `index.html`. Kalau provider mengganti nama / error 404, cek docs.kie.ai lalu ubah field `kie`/`fal` di sana. Model bertanda "(cek nama model)" belum terverifikasi live.
-- Estimasi kredit di kartu model mengikuti riset Clarisa/pricing publik dan bisa berubah; angka persisnya ada di dashboard provider.
-
-## ⚠️ Peringatan biaya & keamanan
-
-- Setiap Generate **memotong kredit/saldo kamu** (video jauh lebih mahal dari foto; Motion Control dihitung per detik). Cek harga terbaru sebelum generate banyak.
-- Jangan bagikan API key — orang lain bisa menghabiskan kreditmu. Bocor = hapus key di dashboard provider, buat baru.
-- Key tersimpan di browser ini; jangan tempel di komputer bersama, dan jangan hosting web ini publik dengan key kamu.
-- Foto Motion Control harus jelas kepala–bahu–badan; video gerakan 3–30 detik, maks 100 MB.
-
-## File
-
-- `index.html` — seluruh aplikasi (satu file, tanpa build).
-- `README.md` — panduan ini.
+## Catatan jujur
+- Adapter Emix: key bisa disimpan, tapi generate Emix belum terverifikasi live
+  (pesan jelas ditampilkan). Jalur aktif: Kie.ai + fal.ai.
+- Cek saldo provider best-effort (endpoint saldo bisa berubah); saldo belum dicek
+  tetap bisa generate, urutan auto-pilih memakai saldo terakhir yang diketahui.
+- Nama model Kie.ai ada di `src/catalog.js`; bila provider mengganti nama, ubah di sana.
+- Estimasi kredit di kartu model bisa berubah mengikuti pricing provider.

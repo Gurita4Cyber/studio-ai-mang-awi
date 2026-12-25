@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+html,body{background:#0a0a0d;color:#e7e5e0}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2c2c36;border-radius:8px}
+.gold-line{background:linear-gradient(90deg,transparent,#c9a45c,transparent);height:1px}
