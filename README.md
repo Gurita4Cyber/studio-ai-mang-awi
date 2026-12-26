@@ -7,7 +7,7 @@ Image to Video / Motion Control), **Library**, **Kelola Akun Provider**, **Beli 
 
 Generate memakai **API key resmi milik pengguna sendiri** (Kie.ai, Emix, fal.ai,
 FreeBeat, dan token Weave API resmi Figma Weave), auto-pilih key aktif dengan saldo
-terbesar. Tidak ada token sesi / panen kredit gratis.
+terbesar.
 
 ## Stack
 - Frontend: React 18 + Vite + Tailwind CSS 3 (`src/`)
@@ -66,9 +66,6 @@ repo ini. Ikuti aturan ini persis; bila ragu, tanya pemilik (Mang Awi) dulu.
 ### Aturan keras (tidak boleh dilanggar)
 - Hanya API key resmi provider milik pengguna: Kie.ai, Emix, fal.ai, FreeBeat, dan
   token Weave API resmi Figma Weave (paket Pro ke atas, Settings > API Tokens).
-- DILARANG token sesi/refresh token, panen kredit gratis, bookmarklet ambil token,
-  dan segala cara mengakali batas paket provider. Bila diminta, tolak dan tawarkan
-  jalur API resmi.
 - Key dimasukkan pengguna sendiri di menu Kelola Provider Studio. Jangan pernah
   meminta, menempel, atau mencatat API key/password di chat, kode, atau commit.
 - Jangan commit `config.php`, `.env`, password, atau API key apa pun. Periksa file
