@@ -2,5 +2,103 @@
 @tailwind components;
 @tailwind utilities;
 html,body{background:#0a0a0d;color:#e7e5e0}
+html{scroll-behavior:smooth}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2c2c36;border-radius:8px}
 .gold-line{background:linear-gradient(90deg,transparent,#c9a45c,transparent);height:1px}
+/* Background hijau teal gelap berbintang (landing + showcase auth) */
+.starbg{
+  background-color:#07211e;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(245,239,228,.85), transparent 60%),
+    radial-gradient(1px 1px at 28% 64%, rgba(245,239,228,.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 10%, rgba(227,201,138,.9), transparent 60%),
+    radial-gradient(1px 1px at 58% 38%, rgba(245,239,228,.5), transparent 60%),
+    radial-gradient(2px 2px at 72% 14%, rgba(245,239,228,.8), transparent 60%),
+    radial-gradient(1px 1px at 84% 52%, rgba(227,201,138,.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 92% 26%, rgba(245,239,228,.65), transparent 60%),
+    radial-gradient(1px 1px at 6% 82%, rgba(245,239,228,.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 36% 88%, rgba(227,201,138,.6), transparent 60%),
+    radial-gradient(1px 1px at 66% 78%, rgba(245,239,228,.5), transparent 60%),
+    radial-gradient(1px 1px at 88% 90%, rgba(245,239,228,.45), transparent 60%),
+    linear-gradient(160deg,#0b3530 0%,#07211e 55%,#051916 100%);
+}
+@keyframes floaty{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-6deg) translateY(-8px)}}
+@keyframes floatySlow{0%,100%{transform:rotate(2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-10px)}}
+.floaty{animation:floaty 5s ease-in-out infinite}
+.floaty-slow{animation:floatySlow 6.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.floaty,.floaty-slow{animation:none}}
+details summary::-webkit-details-marker{display:none}
+
+/* ===== Dashboard tema TERANG ala MotionFly (setelah login saja) =====
+   Landing hero gelap (.starbg) dan auth split-screen tidak terpengaruh:
+   semua override ter-scope di .dashboard-light. Token lama dashboard
+   (ink/panel/line/gold/cream/zinc) dipetakan ke palet terang:
+   krem + mint, kartu putih, teks hijau gelap, CTA merah, tombol utama hijau gelap. */
+.dashboard-light{
+  background:
+    radial-gradient(ellipse 60% 40% at 85% -5%, rgba(190,227,199,.45), transparent 70%),
+    radial-gradient(ellipse 50% 35% at -10% 30%, rgba(245,231,196,.5), transparent 70%),
+    linear-gradient(160deg,#f8f7ec 0%,#f4f6ec 45%,#edf4e8 100%);
+  color:#1d4038;
+}
+.dashboard-light img,.dashboard-light video{max-width:100%}
+.dashboard-light button{-webkit-tap-highlight-color:transparent}
+.dashboard-light button:focus-visible,.dashboard-light a:focus-visible,.dashboard-light input:focus-visible,.dashboard-light textarea:focus-visible{outline:3px solid rgba(15,81,63,.35);outline-offset:2px}
+/* Sidebar + kartu + permukaan */
+.dashboard-light aside{background:linear-gradient(180deg,#e9f1e1 0%,#e2edda 100%);border-right:1px solid #d8e4cb}
+.dashboard-light .bg-panel{background-color:#ffffff;box-shadow:0 10px 30px rgba(18,59,54,.06)}
+.dashboard-light .bg-panel2{background-color:#fbf7ea}
+.dashboard-light .bg-ink{background-color:#f6f1e0}
+.dashboard-light aside .bg-ink\/60{background-color:#e9f3e2}
+.dashboard-light .border-line{border-color:#e3dbc4}
+.dashboard-light .border-transparent{border-color:transparent}
+/* Teks */
+.dashboard-light .text-cream{color:#123b36}
+.dashboard-light .text-zinc-200{color:#1d4038}
+.dashboard-light .text-zinc-300{color:#2c4f46}
+.dashboard-light .text-zinc-400{color:#557065}
+.dashboard-light .text-zinc-500{color:#647a6e}
+.dashboard-light .text-zinc-600{color:#7c8f83}
+.dashboard-light .text-gold{color:#0f6a4f}
+.dashboard-light .text-gold-light{color:#8a5a12}
+.dashboard-light .text-red-300{color:#b3261e}
+.dashboard-light .text-emerald-300{color:#15803d}
+.dashboard-light .gold-line{background:linear-gradient(90deg,#d63a2f,#0f513f,transparent)}
+/* Aksen emas lama -> hijau gelap (border, badge, status terpilih) */
+.dashboard-light .border-gold\/25{border-color:#bcd8bf}
+.dashboard-light .border-gold\/30{border-color:#a9cdb2}
+.dashboard-light .border-gold\/40{border-color:#8fbc9c}
+.dashboard-light .border-gold\/50{border-color:#6fae86}
+.dashboard-light .border-gold\/70{border-color:#0f513f}
+.dashboard-light .border-gold{border-color:#0f513f}
+.dashboard-light .bg-gold\/10{background-color:#e2f0df}
+.dashboard-light .bg-gold\/\[0\.07\]{background-color:#e9f4e3}
+.dashboard-light .bg-gold\/\[0\.06\]{background-color:#fdf3d7}
+/* Tombol utama: hijau gelap, teks putih. CTA Generate: merah. */
+.dashboard-light .bg-gold{background-color:#0f513f;color:#ffffff}
+.dashboard-light .bg-gold.text-ink{color:#ffffff}
+.dashboard-light .hover\:bg-gold:hover{background-color:#0f513f;color:#ffffff}
+.dashboard-light .hover\:bg-gold-light:hover{background-color:#176b52}
+.dashboard-light .cta-red{background-color:#d63a2f;color:#ffffff;box-shadow:0 14px 32px rgba(214,58,47,.32)}
+.dashboard-light .cta-red:hover{background-color:#e8493c}
+.dashboard-light .hover\:text-gold:hover{color:#b3261e}
+.dashboard-light .hover\:text-cream:hover{color:#123b36}
+.dashboard-light .hover\:border-gold\/40:hover,
+.dashboard-light .hover\:border-gold\/50:hover,
+.dashboard-light .hover\:border-gold\/60:hover{border-color:#d63a2f}
+.dashboard-light .focus\:border-gold\/60:focus{border-color:#0f513f;box-shadow:0 0 0 4px rgba(15,81,63,.12)}
+/* Input, textarea, placeholder */
+.dashboard-light input,.dashboard-light textarea,.dashboard-light select{color:#123b36}
+.dashboard-light input::placeholder,.dashboard-light textarea::placeholder{color:#9aa79b}
+.dashboard-light code{color:#557065}
+/* Status / pesan */
+.dashboard-light .bg-red-500\/10{background-color:#fdeceb}
+.dashboard-light .border-red-500\/30{border-color:#f0b8b3}
+.dashboard-light .border-red-500\/40{border-color:#e58d86}
+.dashboard-light .bg-emerald-500\/10{background-color:#e6f5e9}
+.dashboard-light .border-emerald-500\/30{border-color:#a9d8b4}
+.dashboard-light .bg-emerald-400{background-color:#22a35a}
+/* Logo dashboard: aksen nama jadi merah */
+.dashboard-light aside .text-gold.italic{color:#d63a2f}
+/* Scrollbar terang di dalam dashboard */
+.dashboard-light ::-webkit-scrollbar-thumb{background:#cfd8c2}

@@ -2,7 +2,7 @@
 require __DIR__ . '/_lib.php';
 $user = require_user();
 $action = $_GET['action'] ?? 'list';
-const PROVIDERS = ['kie', 'emix', 'fal'];
+const PROVIDERS = ['kie', 'emix', 'fal', 'freebeat', 'weavy'];
 
 function fetch_balance(string $provider, string $key): ?float {
     // Best-effort: endpoint saldo tiap provider bisa berubah; null = belum bisa dicek.
@@ -32,11 +32,26 @@ try {
         $provider = (string)($b['provider'] ?? '');
         $apiKey = trim((string)($b['api_key'] ?? ''));
         $label = substr(trim((string)($b['label'] ?? '')), 0, 100);
-        if (!in_array($provider, PROVIDERS, true)) fail('Provider tidak dikenal. Hanya Kie.ai, Emix, fal.ai (key resmi).');
+        if (!in_array($provider, PROVIDERS, true)) fail('Provider tidak dikenal. Hanya Kie.ai, Emix, fal.ai, FreeBeat, Weavy (key/token resmi).');
         if (strlen($apiKey) < 8) fail('API key terlalu pendek.');
         db()->prepare('INSERT INTO provider_keys (user_id, provider, label, api_key_enc, masked_key) VALUES (?,?,?,?,?)')
             ->execute([$user['id'], $provider, $label, enc_key($apiKey), mask_key($apiKey)]);
         json_out(['ok' => true, 'id' => (int)db()->lastInsertId()]);
+    }
+    if ($action === 'test') {
+        // Tes koneksi token Weavy: list tools workspace (tidak menghabiskan kredit).
+        $st = db()->prepare('SELECT * FROM provider_keys WHERE id=? AND user_id=?');
+        $st->execute([(int)($b['id'] ?? 0), $user['id']]);
+        $row = $st->fetch();
+        if (!$row) fail('Key tidak ditemukan.', 404);
+        if ($row['provider'] !== 'weavy') fail('Tes koneksi hanya untuk token Weavy.');
+        $r = http_json('GET', 'https://developer.api.weavy.ai/v1/tools', null,
+            ['X-Figma-Token: ' . dec_key($row['api_key_enc'])]);
+        if (($r['code'] ?? 0) >= 400) {
+            fail('Weavy menolak token: ' . ($r['data']['error']['message'] ?? ($r['data']['message'] ?? ('HTTP ' . $r['code']))) . '. Cek token dan paket Weave Pro ke atas.', 502);
+        }
+        $tools = array_slice($r['data']['tools'] ?? [], 0, 20);
+        json_out(['ok' => true, 'tools' => array_map(fn($t) => ['id' => $t['id'] ?? '', 'name' => $t['name'] ?? ''], $tools)]);
     }
     if ($action === 'toggle') {
         db()->prepare('UPDATE provider_keys SET enabled=? WHERE id=? AND user_id=?')

@@ -4,5 +4,6 @@ export default defineConfig({
   plugins: [react()],
   base: './',
   server: { proxy: { '/api': 'http://localhost:8080', '/uploads': 'http://localhost:8080' } },
-  build: { outDir: 'dist' }
+  build: { outDir: 'dist' },
+  optimizeDeps: { exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'] }
 })
